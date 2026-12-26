@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/responsive.dart';
 import '../models/models.dart';
 import '../services/services.dart';
 
@@ -265,11 +266,14 @@ class _ChatScreenState extends State<ChatScreen> {
 
           // Messages
           Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(16),
-              itemCount: _messages.length,
-              itemBuilder: (_, i) => _Bubble(msg: _messages[i]),
+            child: ResponsiveContent(
+              maxWidth: 800,
+              child: ListView.builder(
+                controller: _scrollController,
+                padding: const EdgeInsets.all(16),
+                itemCount: _messages.length,
+                itemBuilder: (_, i) => _Bubble(msg: _messages[i]),
+              ),
             ),
           ),
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/responsive.dart';
 import '../widgets/fade_slide_in.dart';
 
 class RemindersScreen extends StatefulWidget {
@@ -146,8 +147,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     top: Radius.circular(22),
                   ),
                 ),
+                child: ResponsiveContent(
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(Responsive.horizontalPadding(context)),
                   itemCount: filtered.length,
                   itemBuilder: (_, i) {
                     final item = filtered[i];
@@ -239,6 +241,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ),
                     );
                   },
+                ),
                 ),
               ),
             ),

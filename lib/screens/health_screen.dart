@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/responsive.dart';
 import '../widgets/premium_card.dart';
 import '../services/services.dart';
 
@@ -205,8 +206,9 @@ class _HealthScreenState extends State<HealthScreen> {
                     top: Radius.circular(28),
                   ),
                 ),
-                padding: const EdgeInsets.all(20),
-                child: Column(
+                padding: EdgeInsets.all(Responsive.horizontalPadding(context)),
+                child: ResponsiveContent(
+                  child: Column(
                   children: [
                     Row(
                       children: [
@@ -272,6 +274,7 @@ class _HealthScreenState extends State<HealthScreen> {
                     ),
                     const SizedBox(height: 100),
                   ],
+                ),
                 ),
               ),
             ),

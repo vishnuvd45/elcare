@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../core/theme.dart';
+import '../core/responsive.dart';
 import 'login_screen.dart';
+import 'ai_insights_screen.dart';
 import '../widgets/premium_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/fade_slide_in.dart';
@@ -151,207 +153,212 @@ class HomeScreen extends StatelessWidget {
                     top: Radius.circular(28),
                   ),
                 ),
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SectionHeader(
-                      title: 'Quick actions',
-                      eyebrow: 'Your toolkit',
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FadeSlideIn(
-                            delay: 0,
-                            child: FeatureCard(
-                              icon: Icons.medication_rounded,
-                              label: 'Medications',
-                              gradient: S.primaryGrad,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FadeSlideIn(
-                            delay: 80,
-                            child: FeatureCard(
-                              icon: Icons.monitor_heart_rounded,
-                              label: 'Health',
-                              gradient: S.successGrad,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FadeSlideIn(
-                            delay: 160,
-                            child: FeatureCard(
-                              icon: Icons.smart_toy_rounded,
-                              label: 'AI Chat',
-                              gradient: S.accentGrad,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FadeSlideIn(
-                            delay: 240,
-                            child: FeatureCard(
-                              icon: Icons.calendar_today_rounded,
-                              label: 'Visits',
-                              gradient: S.dangerGrad,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
+                padding: EdgeInsets.all(Responsive.horizontalPadding(context)),
+                child: ResponsiveContent(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SectionHeader(
+                        title: 'Quick actions',
+                        eyebrow: 'Your toolkit',
+                      ),
+                      _buildQuickActions(context),
+                      const SizedBox(height: 28),
 
-                    // Progress rows
-                    const SectionHeader(
-                      title: 'Daily progress',
-                      eyebrow: 'Today',
-                    ),
-                    _ProgressRow(
-                      label: 'Hydration',
-                      value: 0.65,
-                      color: S.cyan,
-                      detail: '5 / 8 glasses',
-                    ),
-                    const SizedBox(height: 10),
-                    _ProgressRow(
-                      label: 'Steps',
-                      value: 0.42,
-                      color: S.green,
-                      detail: '4,200 / 10,000',
-                    ),
-                    const SizedBox(height: 10),
-                    _ProgressRow(
-                      label: 'Sleep',
-                      value: 0.88,
-                      color: S.indigo,
-                      detail: '7h 02m / 8h',
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Weekly chart
-                    const SectionHeader(
-                      title: 'Weekly activity',
-                      eyebrow: 'This week',
-                    ),
-                    PremiumCard(
-                      child: const _WeeklyActivityChart(),
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Ring metrics
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PremiumCard(
-                            child: Column(
+                      // Progress + chart side by side on wide screens
+                      Responsive.isMobile(context)
+                          ? _buildProgressAndChart(context)
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SizedBox(
-                                  width: 80,
-                                  height: 80,
-                                  child: CustomPaint(
-                                    painter: RingPainter(
-                                      progress: 0.72,
-                                      color: S.red,
-                                      trackColor: S.divider(context),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '72',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w700,
-                                          color: S.textPrimary(context),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text('Heart rate',
-                                    style: S.caption(context)),
-                                Text('bpm', style: S.caption(context)),
+                                Expanded(child: _buildProgressSection(context)),
+                                const SizedBox(width: 20),
+                                Expanded(child: _buildChartAndRings(context)),
                               ],
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: PremiumCard(
-                            child: Column(
-                              children: [
-                                SizedBox(
-                                  width: 80,
-                                  height: 80,
-                                  child: CustomPaint(
-                                    painter: RingPainter(
-                                      progress: 0.97,
-                                      color: S.green,
-                                      trackColor: S.divider(context),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '97',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w700,
-                                          color: S.textPrimary(context),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text('Oxygen', style: S.caption(context)),
-                                Text('%', style: S.caption(context)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
+                      const SizedBox(height: 28),
 
-                    // Timeline
-                    const SectionHeader(
-                      title: 'Today\'s timeline',
-                      eyebrow: 'Activity',
-                    ),
-                    _TimelineTile(
-                      time: '8:00 AM',
-                      title: 'Metformin taken',
-                      subtitle: 'Medication · On time',
-                      color: S.green,
-                      icon: Icons.check_circle_rounded,
-                    ),
-                    _TimelineTile(
-                      time: '9:15 AM',
-                      title: 'Blood pressure',
-                      subtitle: '128/84 mmHg · Elevated',
-                      color: S.amber,
-                      icon: Icons.speed_rounded,
-                    ),
-                    _TimelineTile(
-                      time: '10:30 AM',
-                      title: 'Morning walk',
-                      subtitle: '2,100 steps · 22 min',
-                      color: S.indigo,
-                      icon: Icons.directions_walk_rounded,
-                    ),
-                    const SizedBox(height: 100),
-                  ],
+                      // Timeline
+                      const SectionHeader(
+                        title: 'Today\'s timeline',
+                        eyebrow: 'Activity',
+                      ),
+                      _TimelineTile(
+                        time: '8:00 AM',
+                        title: 'Metformin taken',
+                        subtitle: 'Medication · On time',
+                        color: S.green,
+                        icon: Icons.check_circle_rounded,
+                      ),
+                      _TimelineTile(
+                        time: '9:15 AM',
+                        title: 'Blood pressure',
+                        subtitle: '128/84 mmHg · Elevated',
+                        color: S.amber,
+                        icon: Icons.speed_rounded,
+                      ),
+                      _TimelineTile(
+                        time: '10:30 AM',
+                        title: 'Morning walk',
+                        subtitle: '2,100 steps · 22 min',
+                        color: S.indigo,
+                        icon: Icons.directions_walk_rounded,
+                      ),
+                      const SizedBox(height: 100),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    final actions = [
+      _QuickAction(Icons.medication_rounded, 'Medications', S.primaryGrad, null),
+      _QuickAction(Icons.monitor_heart_rounded, 'Health', S.successGrad, null),
+      _QuickAction(Icons.smart_toy_rounded, 'AI Chat', S.accentGrad, null),
+      _QuickAction(Icons.calendar_today_rounded, 'Visits', S.dangerGrad, null),
+      _QuickAction(
+        Icons.auto_awesome,
+        'AI Insights',
+        const LinearGradient(colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)]),
+        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiInsightsScreen())),
+      ),
+      _QuickAction(
+        Icons.family_restroom_rounded,
+        'Family',
+        const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)]),
+        null,
+      ),
+    ];
+
+    // Use a wrap/grid on wider screens so all actions show in one adaptive grid
+    final cols = Responsive.isMobile(context) ? 4 : 6;
+    final rows = <Widget>[];
+    for (var i = 0; i < actions.length; i += cols) {
+      final rowItems = actions.sublist(i, (i + cols).clamp(0, actions.length));
+      rows.add(Row(
+        children: [
+          for (var j = 0; j < cols; j++) ...[
+            if (j > 0) const SizedBox(width: 10),
+            Expanded(
+              child: j < rowItems.length
+                  ? FadeSlideIn(
+                      delay: (i + j) * 80,
+                      child: GestureDetector(
+                        onTap: rowItems[j].onTap,
+                        child: FeatureCard(
+                          icon: rowItems[j].icon,
+                          label: rowItems[j].label,
+                          gradient: rowItems[j].gradient,
+                        ),
+                      ),
+                    )
+                  : const SizedBox(),
+            ),
+          ],
+        ],
+      ));
+      if (i + cols < actions.length) rows.add(const SizedBox(height: 10));
+    }
+    return Column(children: rows);
+  }
+
+  Widget _buildProgressSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeader(title: 'Daily progress', eyebrow: 'Today'),
+        _ProgressRow(label: 'Hydration', value: 0.65, color: S.cyan, detail: '5 / 8 glasses'),
+        const SizedBox(height: 10),
+        _ProgressRow(label: 'Steps', value: 0.42, color: S.green, detail: '4,200 / 10,000'),
+        const SizedBox(height: 10),
+        _ProgressRow(label: 'Sleep', value: 0.88, color: S.indigo, detail: '7h 02m / 8h'),
+      ],
+    );
+  }
+
+  Widget _buildChartAndRings(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeader(title: 'Weekly activity', eyebrow: 'This week'),
+        PremiumCard(child: const _WeeklyActivityChart()),
+        const SizedBox(height: 20),
+        _buildRingMetrics(context),
+      ],
+    );
+  }
+
+  Widget _buildRingMetrics(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: PremiumCard(
+            child: Column(
+              children: [
+                SizedBox(
+                  width: 80, height: 80,
+                  child: CustomPaint(
+                    painter: RingPainter(progress: 0.72, color: S.red, trackColor: S.divider(context)),
+                    child: Center(
+                      child: Text('72', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: S.textPrimary(context))),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text('Heart rate', style: S.caption(context)),
+                Text('bpm', style: S.caption(context)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: PremiumCard(
+            child: Column(
+              children: [
+                SizedBox(
+                  width: 80, height: 80,
+                  child: CustomPaint(
+                    painter: RingPainter(progress: 0.97, color: S.green, trackColor: S.divider(context)),
+                    child: Center(
+                      child: Text('97', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: S.textPrimary(context))),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text('Oxygen', style: S.caption(context)),
+                Text('%', style: S.caption(context)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Mobile: stacked progress, then chart. Used when !isWide.
+  Widget _buildProgressAndChart(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeader(title: 'Daily progress', eyebrow: 'Today'),
+        _ProgressRow(label: 'Hydration', value: 0.65, color: S.cyan, detail: '5 / 8 glasses'),
+        const SizedBox(height: 10),
+        _ProgressRow(label: 'Steps', value: 0.42, color: S.green, detail: '4,200 / 10,000'),
+        const SizedBox(height: 10),
+        _ProgressRow(label: 'Sleep', value: 0.88, color: S.indigo, detail: '7h 02m / 8h'),
+        const SizedBox(height: 28),
+        const SectionHeader(title: 'Weekly activity', eyebrow: 'This week'),
+        PremiumCard(child: const _WeeklyActivityChart()),
+        const SizedBox(height: 28),
+        _buildRingMetrics(context),
+      ],
     );
   }
 
@@ -569,6 +576,14 @@ class _WeeklyActivityChart extends StatelessWidget {
       ),
     );
   }
+}
+
+class _QuickAction {
+  final IconData icon;
+  final String label;
+  final Gradient gradient;
+  final VoidCallback? onTap;
+  const _QuickAction(this.icon, this.label, this.gradient, this.onTap);
 }
 
 class _TimelineTile extends StatelessWidget {
