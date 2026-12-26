@@ -1,2 +1,156 @@
-// Prisma schema goes here later (users, seniors, reminders, alerts).
-// datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  elderly
+  family
+  caregiver
+}
+
+enum AlertSeverity {
+  info
+  warning
+  critical
+}
+
+model User {
+  id              String    @id @default(cuid())
+  firebaseUid     String    @unique
+  email           String    @unique
+  fullName        String
+  role            UserRole  @default(elderly)
+  linkedElderlyId String?
+  phone           String?
+  avatarUrl       String?
+  fcmToken        String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  healthReadings    HealthReading[]
+  medications       Medication[]
+  reminders         Reminder[]
+  sosAlerts         SOSAlert[]
+  chatMessages      ChatMessage[]
+  emergencyContacts EmergencyContact[]
+  predictions       HealthPrediction[]
+
+  linkedElderly    User?  @relation("ElderlyLink", fields: [linkedElderlyId], references: [id])
+  linkedCaregivers User[] @relation("ElderlyLink")
+
+  @@map("users")
+}
+
+model HealthReading {
+  id             String   @id @default(cuid())
+  userId         String
+  type           String   // heartRate, bloodPressure, glucose, oxygenSat, steps, sleep
+  value          Float
+  secondaryValue Float?   // diastolic for BP
+  unit           String
+  status         String   @default("normal") // normal, warning, critical
+  source         String   @default("manual") // manual, ble, appleHealth, googleFit, fitbit
+  timestamp      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, timestamp])
+  @@map("health_readings")
+}
+
+model Medication {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  dosage      String
+  frequency   String   // daily, twice_daily, weekly, as_needed
+  timeSlots   String[]
+  startDate   DateTime
+  endDate     DateTime?
+  notes       String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@map("medications")
+}
+
+model Reminder {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  type        String    // medication, appointment, exercise, hydration, custom
+  scheduledAt DateTime
+  completedAt DateTime?
+  recurring   Boolean   @default(false)
+  recurrence  String?   // daily, weekly, monthly
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, scheduledAt])
+  @@map("reminders")
+}
+
+model SOSAlert {
+  id         String    @id @default(cuid())
+  userId     String
+  status     String    @default("active") // active, resolved, false_alarm
+  latitude   Float?
+  longitude  Float?
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+  @@map("sos_alerts")
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  text      String
+  role      String   // user, assistant, system
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+  @@map("chat_messages")
+}
+
+model EmergencyContact {
+  id           String  @id @default(cuid())
+  userId       String
+  name         String
+  relationship String
+  phone        String
+  email        String?
+  isPrimary    Boolean @default(false)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@map("emergency_contacts")
+}
+
+model HealthPrediction {
+  id             String        @id @default(cuid())
+  userId         String
+  metric         String
+  severity       AlertSeverity @default(info)
+  message        String
+  recommendation String
+  confidence     Float
+  forecast       Float[]
+  generatedAt    DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, generatedAt])
+  @@map("health_predictions")
+}
