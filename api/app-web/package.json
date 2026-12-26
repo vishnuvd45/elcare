@@ -1,0 +1,8 @@
+{
+  "name": "elcare-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo Replace with Vite (npm create vite@latest app-web -- --template react-ts)"
+  }
+}

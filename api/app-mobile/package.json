@@ -1,0 +1,8 @@
+{
+  "name": "elcare-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "echo Replace with Expo (npx create-expo-app app-mobile --template blank-typescript)"
+  }
+}

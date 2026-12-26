@@ -1,0 +1,27 @@
+2026/04/17-14:45:17.797 56ac Creating DB C:\Users\vishn\AppData\Local\Temp\flutter_tools.498157e2\flutter_tools_chrome_device.54d07cb7\Default\IndexedDB\http_localhost_60566.indexeddb.leveldb since it was missing.
+2026/04/17-14:45:17.801 56ac Reusing MANIFEST C:\Users\vishn\AppData\Local\Temp\flutter_tools.498157e2\flutter_tools_chrome_device.54d07cb7\Default\IndexedDB\http_localhost_60566.indexeddb.leveldb/MANIFEST-000001
+2026/04/17-14:45:17.810 3c9c Level-0 table #5: started
+2026/04/17-14:45:17.813 3c9c Level-0 table #5: 1284 bytes OK
+2026/04/17-14:45:17.815 3c9c Delete type=0 #3
+2026/04/17-14:45:17.816 3c9c Manual compaction at level-0 from '\x00\x01\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x02\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/04/17-14:45:19.500 3c9c Level-0 table #7: started
+2026/04/17-14:45:19.502 3c9c Level-0 table #7: 1879 bytes OK
+2026/04/17-14:45:19.504 3c9c Delete type=0 #4
+2026/04/17-14:45:19.505 4cd0 Manual compaction at level-0 from '\x00\x04\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x05\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/04/17-14:45:19.792 3c9c Level-0 table #9: started
+2026/04/17-14:45:19.795 3c9c Level-0 table #9: 648 bytes OK
+2026/04/17-14:45:19.798 3c9c Delete type=0 #6
+2026/04/17-14:45:19.799 3c9c Manual compaction at level-0 from '\x00\x05\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x06\x00\x00\x00' @ 0 : 0; will stop at '\x00\x05\x00\x00\x05' @ 151 : 1
+2026/04/17-14:45:19.799 3c9c Compacting 1@0 + 1@1 files
+2026/04/17-14:45:19.802 3c9c Generated table #10@0: 49 keys, 1353 bytes
+2026/04/17-14:45:19.802 3c9c Compacted 1@0 + 1@1 files => 1353 bytes
+2026/04/17-14:45:19.804 3c9c compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/04/17-14:45:19.805 3c9c Delete type=2 #9
+2026/04/17-14:45:19.806 4cd0 Manual compaction at level-0 from '\x00\x05\x00\x00\x05' @ 151 : 1 .. '\x00\x06\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/04/17-14:47:09.827 4cd0 Compacting 1@1 + 1@2 files
+2026/04/17-14:47:09.831 4cd0 Generated table #11@1: 35 keys, 1174 bytes
+2026/04/17-14:47:09.831 4cd0 Compacted 1@1 + 1@2 files => 1174 bytes
+2026/04/17-14:47:09.832 4cd0 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/04/17-14:47:09.833 4cd0 Delete type=2 #5
+2026/04/17-14:47:09.833 4cd0 Delete type=2 #7
+2026/04/17-14:47:09.833 4cd0 Delete type=2 #10

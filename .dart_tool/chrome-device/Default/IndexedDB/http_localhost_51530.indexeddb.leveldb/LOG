@@ -1,0 +1,17 @@
+2026/04/17-19:15:32.206 9304 Creating DB C:\Users\vishn\AppData\Local\Temp\flutter_tools.9e52dbbc\flutter_tools_chrome_device.9f8a2961\Default\IndexedDB\http_localhost_51530.indexeddb.leveldb since it was missing.
+2026/04/17-19:15:32.210 9304 Reusing MANIFEST C:\Users\vishn\AppData\Local\Temp\flutter_tools.9e52dbbc\flutter_tools_chrome_device.9f8a2961\Default\IndexedDB\http_localhost_51530.indexeddb.leveldb/MANIFEST-000001
+2026/04/17-19:15:32.217 8bb0 Level-0 table #5: started
+2026/04/17-19:15:32.218 8bb0 Level-0 table #5: 1284 bytes OK
+2026/04/17-19:15:32.220 8bb0 Delete type=0 #3
+2026/04/17-19:15:32.220 9304 Manual compaction at level-0 from '\x00\x01\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x02\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/04/17-19:15:33.756 8bb0 Manual compaction at level-0 from '\x00\x04\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x05\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/04/17-19:15:33.926 8bb0 Level-0 table #7: started
+2026/04/17-19:15:33.928 8bb0 Level-0 table #7: 2092 bytes OK
+2026/04/17-19:15:33.929 8bb0 Delete type=0 #4
+2026/04/17-19:15:33.930 8bb0 Manual compaction at level-0 from '\x00\x05\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x06\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/04/17-19:17:15.412 636c Compacting 1@1 + 1@2 files
+2026/04/17-19:17:15.416 636c Generated table #8@1: 35 keys, 1174 bytes
+2026/04/17-19:17:15.417 636c Compacted 1@1 + 1@2 files => 1174 bytes
+2026/04/17-19:17:15.418 636c compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/04/17-19:17:15.419 636c Delete type=2 #5
+2026/04/17-19:17:15.420 636c Delete type=2 #7

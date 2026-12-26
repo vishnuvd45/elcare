@@ -1,0 +1,2 @@
+// Prisma schema goes here later (users, seniors, reminders, alerts).
+// datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
