@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../core/theme.dart';
+import '../services/voice_command_service.dart';
 import 'home_screen.dart';
 import 'chat_screen.dart';
 import 'health_screen.dart';
@@ -15,6 +17,10 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _idx = 0;
+  final _voiceSvc = VoiceCommandService();
+  bool _voiceAvailable = false;
+  bool _listening = false;
+  String _partialText = '';
 
   final _screens = const [
     HomeScreen(),
@@ -23,6 +29,87 @@ class _MainShellState extends State<MainShell> {
     RemindersScreen(),
     SOSScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initVoice();
+  }
+
+  Future<void> _initVoice() async {
+    if (kIsWeb) return;
+    final ok = await _voiceSvc.init();
+    if (mounted) setState(() => _voiceAvailable = ok);
+
+    _voiceSvc.onPartialText.listen((text) {
+      if (mounted) setState(() => _partialText = text);
+    });
+
+    _voiceSvc.onCommand.listen((cmd) {
+      if (!mounted) return;
+      setState(() {
+        _listening = false;
+        _partialText = '';
+      });
+      _handleVoiceCommand(cmd);
+    });
+  }
+
+  void _handleVoiceCommand(VoiceCommandResult cmd) {
+    switch (cmd.action) {
+      case VoiceAction.callSOS:
+        setState(() => _idx = 4);
+        _showVoiceFeedback('🆘 Opening SOS...');
+        break;
+      case VoiceAction.checkHealth:
+      case VoiceAction.checkBP:
+        setState(() => _idx = 2);
+        _showVoiceFeedback('🩺 Opening Health...');
+        break;
+      case VoiceAction.addReminder:
+        setState(() => _idx = 3);
+        _showVoiceFeedback('➕ Opening Reminders...');
+        break;
+      case VoiceAction.readReminders:
+        setState(() => _idx = 3);
+        _showVoiceFeedback('📋 Showing your reminders');
+        break;
+      case VoiceAction.openChat:
+        setState(() => _idx = 1);
+        _showVoiceFeedback('💬 Opening Chat...');
+        break;
+      case VoiceAction.unknown:
+        // Forward unknown commands to the AI chat
+        setState(() => _idx = 1);
+        _showVoiceFeedback('Sending to AI: "${cmd.rawText}"');
+        break;
+    }
+  }
+
+  void _showVoiceFeedback(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg, style: const TextStyle(fontSize: 15)),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 90),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _toggleVoice() async {
+    if (_listening) {
+      _voiceSvc.stopListening();
+      setState(() {
+        _listening = false;
+        _partialText = '';
+      });
+    } else {
+      setState(() => _listening = true);
+      await _voiceSvc.startListening();
+    }
+  }
 
   static const _navItems = [
     _NavItem(Icons.home_rounded, 'Home'),
@@ -37,9 +124,71 @@ class _MainShellState extends State<MainShell> {
     final width = MediaQuery.of(context).size.width;
     final isWide = width >= 768; // Tablet / web breakpoint
 
+    // Voice listening overlay
+    final voiceOverlay = _listening
+        ? Positioned(
+            bottom: 100,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                decoration: BoxDecoration(
+                  color: S.surface(context),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: S.shadowLg(context),
+                  border: Border.all(color: S.indigo.withOpacity(0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      _partialText.isEmpty
+                          ? 'Listening...'
+                          : _partialText,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: S.textPrimary(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        : const SizedBox.shrink();
+
+    final voiceFab = _voiceAvailable
+        ? Positioned(
+            bottom: isWide ? 24 : 80,
+            right: 20,
+            child: FloatingActionButton(
+              heroTag: 'voice_fab',
+              onPressed: _toggleVoice,
+              backgroundColor: _listening ? Colors.red : S.indigo,
+              child: Icon(
+                _listening ? Icons.stop_rounded : Icons.mic_rounded,
+                color: Colors.white,
+              ),
+            ),
+          )
+        : const SizedBox.shrink();
+
     if (isWide) {
       return Scaffold(
-        body: Row(
+        body: Stack(
+          children: [
+            Row(
           children: [
             // Side navigation rail for tablet/web
             Container(
@@ -88,12 +237,22 @@ class _MainShellState extends State<MainShell> {
             ),
           ],
         ),
+            voiceFab,
+            voiceOverlay,
+          ],
+        ),
       );
     }
 
     // Mobile layout with bottom nav
     return Scaffold(
-      body: IndexedStack(index: _idx, children: _screens),
+      body: Stack(
+        children: [
+          IndexedStack(index: _idx, children: _screens),
+          voiceFab,
+          voiceOverlay,
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: S.surface(context),

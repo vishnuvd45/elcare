@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../core/responsive.dart';
 import 'login_screen.dart';
 import 'ai_insights_screen.dart';
+import 'family_screen.dart';
 import '../widgets/premium_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/fade_slide_in.dart';
@@ -232,7 +233,7 @@ class HomeScreen extends StatelessWidget {
         Icons.family_restroom_rounded,
         'Family',
         const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)]),
-        null,
+        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FamilyScreen())),
       ),
     ];
 

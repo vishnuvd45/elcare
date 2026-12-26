@@ -742,3 +742,130 @@ class PredictiveHealthService {
     return z;
   }
 }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// REMINDER SERVICE
+// ═════════════════════════════════════════════════════════════════════════════
+
+class ReminderItem {
+  final String id;
+  final String title;
+  final String subtitle;
+  final String type; // medication, hydration, checkup, meal, activity
+  bool done;
+  final DateTime scheduledAt;
+
+  ReminderItem({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.type,
+    required this.done,
+    required this.scheduledAt,
+  });
+
+  factory ReminderItem.fromFirestore(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    return ReminderItem(
+      id: doc.id,
+      title: d['title'] ?? '',
+      subtitle: d['subtitle'] ?? '',
+      type: d['type'] ?? 'medication',
+      done: d['done'] ?? false,
+      scheduledAt: (d['scheduledAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'subtitle': subtitle,
+    'type': type,
+    'done': done,
+    'scheduledAt': Timestamp.fromDate(scheduledAt),
+  };
+}
+
+class ReminderService {
+  final _db = FirebaseFirestore.instance;
+
+  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
+
+  CollectionReference get _col =>
+      _db.collection('users').doc(_uid).collection('reminders');
+
+  /// Stream of today's reminders, ordered by time.
+  Stream<List<ReminderItem>> todayStream() {
+    if (_uid == null) return const Stream.empty();
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final end = start.add(const Duration(days: 1));
+    return _col
+        .where('scheduledAt', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+        .where('scheduledAt', isLessThan: Timestamp.fromDate(end))
+        .orderBy('scheduledAt')
+        .snapshots()
+        .map((snap) => snap.docs.map(ReminderItem.fromFirestore).toList());
+  }
+
+  /// Toggle done status.
+  Future<void> toggleDone(String id, bool done) async {
+    await _col.doc(id).update({
+      'done': done,
+      if (done) 'completedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Add a new reminder.
+  Future<void> add(ReminderItem item) async {
+    await _col.add(item.toMap());
+  }
+
+  /// Delete a reminder.
+  Future<void> delete(String id) async {
+    await _col.doc(id).delete();
+  }
+
+  /// Seed default medication reminders for today (call once if empty).
+  Future<void> seedDefaults() async {
+    if (_uid == null) return;
+    final snap = await _col.limit(1).get();
+    if (snap.docs.isNotEmpty) return; // Already has data
+
+    final today = DateTime.now();
+    final defaults = [
+      ReminderItem(
+        id: '', title: 'Metformin 500mg', subtitle: '8:00 AM · Breakfast',
+        type: 'medication', done: false,
+        scheduledAt: DateTime(today.year, today.month, today.day, 8),
+      ),
+      ReminderItem(
+        id: '', title: 'Breakfast', subtitle: '8:30 AM · Low sugar',
+        type: 'meal', done: false,
+        scheduledAt: DateTime(today.year, today.month, today.day, 8, 30),
+      ),
+      ReminderItem(
+        id: '', title: 'Hydration', subtitle: '10:00 AM · 1 glass',
+        type: 'hydration', done: false,
+        scheduledAt: DateTime(today.year, today.month, today.day, 10),
+      ),
+      ReminderItem(
+        id: '', title: 'Lisinopril 10mg', subtitle: '12:30 PM · BP',
+        type: 'medication', done: false,
+        scheduledAt: DateTime(today.year, today.month, today.day, 12, 30),
+      ),
+      ReminderItem(
+        id: '', title: 'BP check', subtitle: '3:00 PM · Log it',
+        type: 'checkup', done: false,
+        scheduledAt: DateTime(today.year, today.month, today.day, 15),
+      ),
+      ReminderItem(
+        id: '', title: 'Aspirin 81mg', subtitle: '8:00 PM · Evening',
+        type: 'medication', done: false,
+        scheduledAt: DateTime(today.year, today.month, today.day, 20),
+      ),
+    ];
+    for (final r in defaults) {
+      await _col.add(r.toMap());
+    }
+  }
+}

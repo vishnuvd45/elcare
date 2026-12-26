@@ -4,6 +4,7 @@ import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'core/theme.dart';
 import 'services/services.dart';
+import 'services/smart_notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,8 @@ void main() async {
 
   // Initialize notifications (non-blocking)
   NotificationService.instance.initialize();
+  await SmartNotificationService().init();
+  SmartNotificationService().startWatching();
 
   runApp(const ElCarePremiumApp());
 }

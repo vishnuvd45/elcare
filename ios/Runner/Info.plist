@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Elcare</string>
+	<string>ElCare</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>elcare</string>
+	<string>ElCare</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -47,6 +47,35 @@
 			</array>
 		</dict>
 	</dict>
+	<!-- Privacy permissions -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ElCare connects to your health devices via Bluetooth to read vitals like blood pressure and heart rate.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>ElCare connects to Bluetooth health devices to read your vitals.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ElCare uses your location for emergency SOS alerts to help first responders find you.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>ElCare uses your location for emergency SOS alerts.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ElCare uses the microphone for voice commands so you can navigate the app hands-free.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>ElCare uses speech recognition to understand your voice commands.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>ElCare uses Face ID for quick and secure sign-in.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>ElCare reads your Apple Health data to track and display your health trends.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>ElCare saves health readings to Apple Health for a complete health record.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>ElCare tracks your activity to monitor daily movement and exercise.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ElCare uses the camera to scan medication barcodes.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
+
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
